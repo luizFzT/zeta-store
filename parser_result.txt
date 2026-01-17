@@ -1,0 +1,33 @@
+
+📊 Total de linhas de produto na lista original: 73
+
+📁 CATEGORIAS PARSEADAS:
+IPHONE SEMI NOVO: 7 produtos
+IPHONE LACRADO: 1 produtos
+PAD: 2 produtos
+REDMI: 2 produtos
+LINHA NOTE: 4 produtos
+LINHA POCO: 2 produtos
+REALME: 2 produtos
+HONOR: 1 produtos
+INFINIX: 3 produtos
+FONES: 16 produtos
+CAIXA DE SOM: 2 produtos
+RELÓGIO: 14 produtos
+OUTROS: 17 produtos
+
+✅ Total de produtos parseados: 73
+❌ Produtos faltando: 0
+
+⚠️ PRODUTOS NÃO PARSEADOS:
+- "- Xs Max 256gb R$1.150,00"
+- "- 11 128gb R$990,00"
+- "- 14 128Gb R$2.300,00"
+- "- 14 Pro 128gb R$3.080,00"
+- "- 14 Pro Max 256gb R$3600,00"
+- "- 15 Pro 512gb R$4.720,00"
+- "- 15 PM 256gb R$4200,00"
+- "- MacBook Air M3 512 R$7300,00"
+- "- Hot 60i 256/4 R$600,00"
+- "- Note 50 Pro 256/16 R$1.250,00"
+- "- Note 50 Pro 256/8 R$1.230,00"
