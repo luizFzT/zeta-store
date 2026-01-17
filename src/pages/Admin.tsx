@@ -8,9 +8,10 @@ import {
     atualizarMargem,
     type ProdutoParsed
 } from '../services/adminService';
-import { getCategorias } from '../services/productsService';
+import { getCategorias, getProdutosDia } from '../services/productsService';
 import { getCupons, criarCupom, toggleCupom, excluirCupom, gerarCodigoCupom, type Cupom } from '../services/cuponsService';
-import type { Categoria } from '../types';
+import { gerarReciboPDF, type DadosRecibo } from '../services/receiptService';
+import type { Categoria, ProdutoDiario } from '../types';
 import styles from './Admin.module.css';
 
 const ADMIN_PASSWORD = 'zeta2024'; // Senha simples para acesso
@@ -31,7 +32,14 @@ function Admin() {
 
     const [categorias, setCategorias] = useState<Categoria[]>([]);
     const [margens, setMargens] = useState<Record<string, number>>({});
-    const [abaAtiva, setAbaAtiva] = useState<'lista' | 'margens' | 'cupons'>('lista');
+    const [abaAtiva, setAbaAtiva] = useState<'lista' | 'margens' | 'cupons' | 'recibos'>('lista');
+
+    // Estado dos recibos
+    const [produtosDia, setProdutosDia] = useState<ProdutoDiario[]>([]);
+    const [reciboCliente, setReciboCliente] = useState('');
+    const [reciboProdutoId, setReciboProdutoId] = useState('');
+    const [reciboPagamento, setReciboPagamento] = useState<'PIX' | 'CARTAO' | 'DINHEIRO'>('PIX');
+    const [reciboObs, setReciboObs] = useState('');
 
     // Estado dos cupons
     const [cupons, setCupons] = useState<Cupom[]>([]);
@@ -54,6 +62,17 @@ function Admin() {
             carregarDados();
         }
     }, [autenticado]);
+
+    // Carrega produtos para recibos
+    useEffect(() => {
+        async function carregarProdutos() {
+            const produtos = await getProdutosDia();
+            setProdutosDia(produtos);
+        }
+        if (autenticado && abaAtiva === 'recibos') {
+            carregarProdutos();
+        }
+    }, [autenticado, abaAtiva]);
 
     const handleLogin = () => {
         if (senha === ADMIN_PASSWORD) {
@@ -279,6 +298,12 @@ function Admin() {
                     >
                         Cupons
                     </button>
+                    <button
+                        className={`${styles.tab} ${abaAtiva === 'recibos' ? styles.active : ''}`}
+                        onClick={() => setAbaAtiva('recibos')}
+                    >
+                        Recibos
+                    </button>
                 </div>
             </header>
 
@@ -500,6 +525,102 @@ function Admin() {
                                 ))}
                             </div>
                         )}
+                    </div>
+                </section>
+            )}
+
+            {/* Aba: Recibos */}
+            {abaAtiva === 'recibos' && (
+                <section className={styles.section}>
+                    <h2>Gerar Recibo de Venda</h2>
+                    <p className={styles.descricao}>
+                        Preencha os dados da venda e gere um PDF para enviar ao cliente via WhatsApp.
+                    </p>
+
+                    <div className={styles.reciboForm}>
+                        <div className={styles.formGroup}>
+                            <label>Nome do Cliente</label>
+                            <input
+                                type="text"
+                                value={reciboCliente}
+                                onChange={(e) => setReciboCliente(e.target.value)}
+                                placeholder="Nome completo do cliente"
+                                className={styles.input}
+                            />
+                        </div>
+
+                        <div className={styles.formGroup}>
+                            <label>Produto</label>
+                            <select
+                                value={reciboProdutoId}
+                                onChange={(e) => setReciboProdutoId(e.target.value)}
+                                className={styles.input}
+                            >
+                                <option value="">Selecione um produto...</option>
+                                {produtosDia.map(p => (
+                                    <option key={p.id} value={p.id}>
+                                        {p.nome_raw} {p.variante} - R$ {p.preco_venda.toFixed(2)}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className={styles.formGroup}>
+                            <label>Forma de Pagamento</label>
+                            <select
+                                value={reciboPagamento}
+                                onChange={(e) => setReciboPagamento(e.target.value as 'PIX' | 'CARTAO' | 'DINHEIRO')}
+                                className={styles.input}
+                            >
+                                <option value="PIX">PIX</option>
+                                <option value="CARTAO">Cartão (Crédito/Débito)</option>
+                                <option value="DINHEIRO">Dinheiro</option>
+                            </select>
+                        </div>
+
+                        <div className={styles.formGroup}>
+                            <label>Observação (opcional)</label>
+                            <textarea
+                                value={reciboObs}
+                                onChange={(e) => setReciboObs(e.target.value)}
+                                placeholder="Ex: Entrega dia 20/01, garantia de 30 dias..."
+                                className={styles.textarea}
+                                rows={3}
+                            />
+                        </div>
+
+                        <button
+                            onClick={() => {
+                                const produto = produtosDia.find(p => p.id === reciboProdutoId);
+                                if (!produto) {
+                                    setErro('Selecione um produto');
+                                    return;
+                                }
+                                if (!reciboCliente.trim()) {
+                                    setErro('Digite o nome do cliente');
+                                    return;
+                                }
+
+                                const dados: DadosRecibo = {
+                                    nomeCliente: reciboCliente,
+                                    produto: produto.nome_raw,
+                                    variante: produto.variante,
+                                    preco: produto.preco_venda,
+                                    formaPagamento: reciboPagamento,
+                                    observacao: reciboObs || undefined
+                                };
+
+                                gerarReciboPDF(dados);
+                                setSucessoMsg('Recibo gerado com sucesso!');
+                                setReciboCliente('');
+                                setReciboProdutoId('');
+                                setReciboObs('');
+                            }}
+                            className={styles.btnPrimary}
+                            disabled={!reciboCliente.trim() || !reciboProdutoId}
+                        >
+                            📄 Gerar Recibo PDF
+                        </button>
                     </div>
                 </section>
             )}

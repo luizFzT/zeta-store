@@ -516,3 +516,37 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Recibos Form */
+.reciboForm {
+    background: var(--bg-glass);
+    border: var(--glass-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    max-width: 500px;
+}
+
+.reciboForm .formGroup {
+    margin-bottom: var(--space-md);
+}
+
+.reciboForm select {
+    width: 100%;
+    padding: var(--space-md);
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-size: 1rem;
+    outline: none;
+    cursor: pointer;
+}
+
+.reciboForm select:focus {
+    border-color: var(--neon-green);
+}
+
+.reciboForm .btnPrimary {
+    margin-top: var(--space-md);
+    font-size: 1.1rem;
+}

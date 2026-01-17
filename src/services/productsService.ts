@@ -139,3 +139,8 @@ export async function buscarProdutos(termo: string): Promise<ProdutoDiario[]> {
         } : undefined,
     }));
 }
+
+// Alias para buscar produtos disponíveis hoje (usado em Recibos)
+export async function getProdutosDia(): Promise<ProdutoDiario[]> {
+    return getProdutos();
+}
