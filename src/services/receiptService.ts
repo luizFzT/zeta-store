@@ -138,9 +138,10 @@ export function gerarReciboPDF(dados: DadosRecibo): void {
     doc.setTextColor(cinzaClaro[0], cinzaClaro[1], cinzaClaro[2]);
     doc.setFontSize(9);
     doc.setFont('helvetica', 'normal');
-    doc.text('Este documento é um comprovante de venda e não possui valor fiscal.', 105, 265, { align: 'center' });
-    doc.text('ZETA Store - Eletrônicos Premium - Campo Grande, MS', 105, 275, { align: 'center' });
-    doc.text('Contato: (67) 98149-8564', 105, 285, { align: 'center' });
+    doc.text('Este documento é um comprovante de venda e não possui valor fiscal.', 105, 260, { align: 'center' });
+    doc.text('ZETA Store - Eletrônicos Premium - Campo Grande, MS', 105, 270, { align: 'center' });
+    doc.text('CNPJ: 33.849.664/0001-89', 105, 280, { align: 'center' });
+    doc.text('Contato: (67) 98149-8564', 105, 290, { align: 'center' });
 
     // Baixar PDF
     const nomeArquivo = `recibo-${numeroRecibo}-${dados.nomeCliente.replace(/\s+/g, '-').toLowerCase()}.pdf`;
