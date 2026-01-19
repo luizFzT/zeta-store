@@ -78,8 +78,9 @@ function limparTexto(texto: string): string {
 // Extrai preço de uma string no formato brasileiro
 // Exemplos: R$1.150,00, 1580,00, 160,00, R$ 420,09, 550,00🩷, 220,00
 function extrairPreco(texto: string): number | null {
-    // Remove emojis e textos extras
+    // Remove TODOS os caracteres invisíveis, quebras de linha, zero-width spaces, etc
     const textoLimpo = texto
+        .replace(/[\r\n\t\u200B\u200C\u200D\uFEFF\u00A0]/g, '') // Remove quebras de linha e chars invisíveis
         .replace(/[🩷⚫🍎📱⌚🎧°]/g, '')
         .replace(/com caneta/gi, '')
         .replace(/ORIGINAL/gi, '')
