@@ -65,3 +65,27 @@ export interface CarrinhoContextType {
     total: number;
     totalItens: number;
 }
+
+// Tipos para gestão de pedidos
+export type OrderStatus = 'pending' | 'confirmed' | 'dispatched' | 'out_for_delivery' | 'delivered';
+
+export interface OrderItem {
+    produtoId: string;
+    nome: string;
+    variante: string;
+    quantidade: number;
+    precoUnitario: number;
+}
+
+export interface Order {
+    id: string;
+    clienteNome: string;
+    clienteTelefone: string;
+    produtos: OrderItem[];
+    total: number;
+    status: OrderStatus;
+    codigoRastreio: string | null;
+    createdAt: string;
+    updatedAt: string;
+}
+

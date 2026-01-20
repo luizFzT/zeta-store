@@ -12,7 +12,21 @@ import {
 import { getCategorias, getProdutosDia } from '../services/productsService';
 import { getCupons, criarCupom, toggleCupom, excluirCupom, gerarCodigoCupom, type Cupom } from '../services/cuponsService';
 import { gerarReciboPDF, type DadosRecibo } from '../services/receiptService';
-import type { Categoria, ProdutoDiario } from '../types';
+import {
+    getOrders,
+    updateOrderStatus,
+    addTrackingCode,
+    deleteOrder,
+    STATUS_LABELS,
+    STATUS_COLORS
+} from '../services/ordersService';
+import {
+    gerarLinkNotificacaoConfirmado,
+    gerarLinkNotificacaoEnviado,
+    gerarLinkNotificacaoSaiuEntrega,
+    gerarLinkNotificacaoEntregue
+} from '../services/whatsappService';
+import type { Categoria, ProdutoDiario, Order, OrderStatus } from '../types';
 import styles from './Admin.module.css';
 
 const ADMIN_PASSWORD = 'zeta2024'; // Senha simples para acesso
@@ -34,7 +48,12 @@ function Admin() {
     const [categorias, setCategorias] = useState<Categoria[]>([]);
     const [margens, setMargens] = useState<Record<string, number>>({});
     const [margensMudaram, setMargensMudaram] = useState(false);
-    const [abaAtiva, setAbaAtiva] = useState<'lista' | 'margens' | 'cupons' | 'recibos'>('lista');
+    const [abaAtiva, setAbaAtiva] = useState<'lista' | 'margens' | 'cupons' | 'recibos' | 'pedidos'>('lista');
+
+    // Estado dos pedidos
+    const [pedidos, setPedidos] = useState<Order[]>([]);
+    const [pedidoFiltro, setPedidoFiltro] = useState<OrderStatus | 'all'>('all');
+    const [trackingInputs, setTrackingInputs] = useState<Record<string, string>>({});
 
     // Estado dos recibos
     const [produtosDia, setProdutosDia] = useState<ProdutoDiario[]>([]);
@@ -75,6 +94,74 @@ function Admin() {
             carregarProdutos();
         }
     }, [autenticado, abaAtiva]);
+
+    // Carrega pedidos
+    useEffect(() => {
+        async function carregarPedidos() {
+            const orders = await getOrders(pedidoFiltro === 'all' ? undefined : pedidoFiltro);
+            setPedidos(orders);
+        }
+        if (autenticado && abaAtiva === 'pedidos') {
+            carregarPedidos();
+        }
+    }, [autenticado, abaAtiva, pedidoFiltro]);
+
+    // Handler para mudar status do pedido
+    const handleMudarStatus = async (pedido: Order, novoStatus: OrderStatus) => {
+        const sucesso = await updateOrderStatus(pedido.id, novoStatus);
+        if (sucesso) {
+            // Atualiza lista local
+            setPedidos(prev => prev.map(p =>
+                p.id === pedido.id ? { ...p, status: novoStatus } : p
+            ));
+
+            // Abre WhatsApp com notificação apropriada
+            let link = '';
+            switch (novoStatus) {
+                case 'confirmed':
+                    link = gerarLinkNotificacaoConfirmado(pedido.clienteTelefone, pedido.id);
+                    break;
+                case 'dispatched':
+                    const tracking = trackingInputs[pedido.id] || pedido.codigoRastreio || '';
+                    link = gerarLinkNotificacaoEnviado(pedido.clienteTelefone, tracking);
+                    break;
+                case 'out_for_delivery':
+                    link = gerarLinkNotificacaoSaiuEntrega(pedido.clienteTelefone);
+                    break;
+                case 'delivered':
+                    link = gerarLinkNotificacaoEntregue(pedido.clienteTelefone);
+                    break;
+            }
+            if (link) {
+                window.open(link, '_blank');
+            }
+        }
+    };
+
+    // Handler para adicionar código de rastreio
+    const handleAdicionarRastreio = async (pedidoId: string) => {
+        const codigo = trackingInputs[pedidoId];
+        if (!codigo) return;
+
+        const sucesso = await addTrackingCode(pedidoId, codigo);
+        if (sucesso) {
+            setPedidos(prev => prev.map(p =>
+                p.id === pedidoId ? { ...p, codigoRastreio: codigo } : p
+            ));
+            setSucessoMsg('Código de rastreio adicionado!');
+            setTimeout(() => setSucessoMsg(''), 3000);
+        }
+    };
+
+    // Handler para excluir pedido
+    const handleExcluirPedido = async (pedidoId: string) => {
+        const sucesso = await deleteOrder(pedidoId);
+        if (sucesso) {
+            setPedidos(prev => prev.filter(p => p.id !== pedidoId));
+            setSucessoMsg('Pedido excluído!');
+            setTimeout(() => setSucessoMsg(''), 3000);
+        }
+    };
 
     const handleLogin = () => {
         if (senha === ADMIN_PASSWORD) {
@@ -322,6 +409,12 @@ function Admin() {
                         onClick={() => setAbaAtiva('recibos')}
                     >
                         Recibos
+                    </button>
+                    <button
+                        className={`${styles.tab} ${abaAtiva === 'pedidos' ? styles.active : ''}`}
+                        onClick={() => setAbaAtiva('pedidos')}
+                    >
+                        📦 Pedidos
                     </button>
                 </div>
             </header>
@@ -650,6 +743,136 @@ function Admin() {
                             📄 Gerar Recibo PDF
                         </button>
                     </div>
+                </section>
+            )}
+
+            {/* Aba: Pedidos */}
+            {abaAtiva === 'pedidos' && (
+                <section className={styles.section}>
+                    <h2>📦 Gestão de Pedidos</h2>
+                    <p className={styles.descricao}>
+                        Acompanhe e gerencie os pedidos dos clientes. Ao mudar o status, uma mensagem será enviada via WhatsApp.
+                    </p>
+
+                    {/* Filtro de status */}
+                    <div className={styles.filtroStatus}>
+                        <label>Filtrar por status:</label>
+                        <select
+                            value={pedidoFiltro}
+                            onChange={(e) => setPedidoFiltro(e.target.value as OrderStatus | 'all')}
+                            className={styles.select}
+                        >
+                            <option value="all">Todos</option>
+                            <option value="pending">Pendente</option>
+                            <option value="confirmed">Confirmado</option>
+                            <option value="dispatched">Enviado</option>
+                            <option value="out_for_delivery">Saiu para Entrega</option>
+                            <option value="delivered">Entregue</option>
+                        </select>
+                    </div>
+
+                    {/* Lista de pedidos */}
+                    {pedidos.length === 0 ? (
+                        <p className={styles.semDados}>Nenhum pedido encontrado.</p>
+                    ) : (
+                        <div className={styles.pedidosGrid}>
+                            {pedidos.map(pedido => (
+                                <div key={pedido.id} className={styles.pedidoCard}>
+                                    <div className={styles.pedidoHeader}>
+                                        <span className={styles.pedidoId}>#{pedido.id.slice(0, 8)}</span>
+                                        <span
+                                            className={styles.statusBadge}
+                                            style={{ backgroundColor: STATUS_COLORS[pedido.status] }}
+                                        >
+                                            {STATUS_LABELS[pedido.status]}
+                                        </span>
+                                    </div>
+
+                                    <div className={styles.pedidoInfo}>
+                                        <p><strong>Cliente:</strong> {pedido.clienteNome}</p>
+                                        <p><strong>Telefone:</strong> {pedido.clienteTelefone}</p>
+                                        <p><strong>Total:</strong> R$ {pedido.total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</p>
+                                        <p><strong>Data:</strong> {new Date(pedido.createdAt).toLocaleDateString('pt-BR')}</p>
+                                    </div>
+
+                                    {/* Código de rastreio */}
+                                    <div className={styles.rastreioBox}>
+                                        {pedido.codigoRastreio ? (
+                                            <p className={styles.rastreioExistente}>
+                                                📦 Rastreio: <strong>{pedido.codigoRastreio}</strong>
+                                            </p>
+                                        ) : (
+                                            <div className={styles.rastreioInput}>
+                                                <input
+                                                    type="text"
+                                                    placeholder="Código de rastreio..."
+                                                    value={trackingInputs[pedido.id] || ''}
+                                                    onChange={(e) => setTrackingInputs(prev => ({
+                                                        ...prev,
+                                                        [pedido.id]: e.target.value
+                                                    }))}
+                                                    className={styles.input}
+                                                />
+                                                <button
+                                                    onClick={() => handleAdicionarRastreio(pedido.id)}
+                                                    className={styles.btnSecondary}
+                                                    disabled={!trackingInputs[pedido.id]}
+                                                >
+                                                    Salvar
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Botões de ação */}
+                                    <div className={styles.pedidoAcoes}>
+                                        {pedido.status === 'pending' && (
+                                            <button
+                                                onClick={() => handleMudarStatus(pedido, 'confirmed')}
+                                                className={styles.btnPrimary}
+                                            >
+                                                ✓ Confirmar
+                                            </button>
+                                        )}
+                                        {pedido.status === 'confirmed' && (
+                                            <button
+                                                onClick={() => handleMudarStatus(pedido, 'dispatched')}
+                                                className={styles.btnPrimary}
+                                            >
+                                                📤 Marcar como Enviado
+                                            </button>
+                                        )}
+                                        {pedido.status === 'dispatched' && (
+                                            <button
+                                                onClick={() => handleMudarStatus(pedido, 'out_for_delivery')}
+                                                className={styles.btnPrimary}
+                                            >
+                                                🚚 Saiu para Entrega
+                                            </button>
+                                        )}
+                                        {pedido.status === 'out_for_delivery' && (
+                                            <button
+                                                onClick={() => handleMudarStatus(pedido, 'delivered')}
+                                                className={styles.btnSuccess}
+                                            >
+                                                ✅ Marcar Entregue
+                                            </button>
+                                        )}
+                                        {pedido.status === 'delivered' && (
+                                            <span className={styles.entregue}>✅ Pedido Entregue</span>
+                                        )}
+                                        <button
+                                            onClick={() => handleExcluirPedido(pedido.id)}
+                                            className={styles.btnExcluir}
+                                            title="Excluir pedido"
+                                        >
+                                            🗑️ Excluir
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
                 </section>
             )}
         </div>

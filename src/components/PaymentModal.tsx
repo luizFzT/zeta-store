@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ProdutoDiario } from '../types';
-import { validarCupom, type Cupom } from '../services/cuponsService';
+import { validarCupom, usarCupom, type Cupom } from '../services/cuponsService';
+import { createOrder } from '../services/ordersService';
 import styles from './PaymentModal.module.css';
 
 // Número do WhatsApp
@@ -25,6 +26,11 @@ function PaymentModal({ produto, onClose }: PaymentModalProps) {
     const [cupomAplicado, setCupomAplicado] = useState<Cupom | null>(null);
     const [cupomErro, setCupomErro] = useState('');
     const [validandoCupom, setValidandoCupom] = useState(false);
+
+    // Dados do cliente
+    const [clienteNome, setClienteNome] = useState('');
+    const [clienteTelefone, setClienteTelefone] = useState('');
+    const [criandoPedido, setCriandoPedido] = useState(false);
 
     const formatarPreco = (valor: number) => {
         return valor.toLocaleString('pt-BR', {
@@ -94,12 +100,37 @@ Aguardo retorno!`;
         return mensagem.trim();
     };
 
-    const handleEnviar = () => {
-        if (!formaSelecionada) return;
-        const mensagem = gerarMensagem();
-        const url = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensagem)}`;
-        window.open(url, '_blank');
-        onClose();
+    const handleEnviar = async () => {
+        if (!formaSelecionada || !clienteNome.trim() || !clienteTelefone.trim()) return;
+
+        setCriandoPedido(true);
+        try {
+            // Criar pedido no banco
+            const produtos = [{
+                produtoId: produto.id || '',
+                nome: produto.nome_raw,
+                variante: produto.variante || '',
+                quantidade: 1,
+                precoUnitario: precoFinal
+            }];
+
+            await createOrder(clienteNome, clienteTelefone, produtos, precoFinal);
+
+            // Registrar uso do cupom se tiver
+            if (cupomAplicado) {
+                await usarCupom(cupomAplicado.id);
+            }
+
+            // Abrir WhatsApp
+            const mensagem = gerarMensagem();
+            const url = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensagem)}`;
+            window.open(url, '_blank');
+            onClose();
+        } catch (error) {
+            console.error('Erro ao criar pedido:', error);
+        } finally {
+            setCriandoPedido(false);
+        }
     };
 
     return (
@@ -169,13 +200,34 @@ Aguardo retorno!`;
                     ))}
                 </div>
 
+                {/* Dados do Cliente */}
+                <div className={styles.cupomSection}>
+                    <label className={styles.cupomLabel}>Seus dados para contato</label>
+                    <div className={styles.clienteInputs}>
+                        <input
+                            type="text"
+                            value={clienteNome}
+                            onChange={(e) => setClienteNome(e.target.value)}
+                            placeholder="Seu nome"
+                            className={styles.cupomField}
+                        />
+                        <input
+                            type="tel"
+                            value={clienteTelefone}
+                            onChange={(e) => setClienteTelefone(e.target.value)}
+                            placeholder="WhatsApp (67) 99999-9999"
+                            className={styles.cupomField}
+                        />
+                    </div>
+                </div>
+
                 <button
                     className={styles.whatsappBtn}
                     onClick={handleEnviar}
-                    disabled={!formaSelecionada}
+                    disabled={!formaSelecionada || !clienteNome.trim() || !clienteTelefone.trim() || criandoPedido}
                 >
                     <span className={styles.whatsappBtnIcon}>📱</span>
-                    Enviar via WhatsApp
+                    {criandoPedido ? 'Criando pedido...' : 'Enviar via WhatsApp'}
                 </button>
             </div>
         </div>

@@ -457,16 +457,22 @@ export async function publicarListaDia(categorias: CategoriaParsed[], margens: R
 
 // Buscar margens das categorias
 export async function getMargens(): Promise<Record<string, number>> {
-    const { data } = await supabase
+    const { data, error } = await supabase
         .from(TABLES.CATEGORIAS)
         .select('id, margem');
 
+    console.log('🔄 getMargens - data do banco:', data);
+    console.log('🔄 getMargens - erro:', error);
+
     if (!data) return {};
 
-    return data.reduce((acc, cat) => {
+    const resultado = data.reduce((acc, cat) => {
         acc[cat.id] = cat.margem;
         return acc;
     }, {} as Record<string, number>);
+
+    console.log('🔄 getMargens - resultado:', resultado);
+    return resultado;
 }
 
 // Atualizar margem de uma categoria

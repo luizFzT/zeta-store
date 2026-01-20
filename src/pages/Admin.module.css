@@ -550,3 +550,163 @@
     margin-top: var(--space-md);
     font-size: 1.1rem;
 }
+
+/* Pedidos */
+.filtroStatus {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    margin-bottom: var(--space-lg);
+}
+
+.filtroStatus label {
+    color: var(--text-muted);
+}
+
+.select {
+    padding: var(--space-sm) var(--space-md);
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.select:focus {
+    border-color: var(--neon-green);
+    outline: none;
+}
+
+.semDados {
+    color: var(--text-dim);
+    text-align: center;
+    padding: var(--space-xl);
+    background: var(--bg-glass);
+    border-radius: var(--radius-lg);
+}
+
+.pedidosGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: var(--space-lg);
+}
+
+.pedidoCard {
+    background: var(--bg-glass);
+    border: var(--glass-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+}
+
+.pedidoHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-md);
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.pedidoId {
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.statusBadge {
+    padding: 4px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: white;
+    text-transform: uppercase;
+}
+
+.pedidoInfo {
+    margin-bottom: var(--space-md);
+}
+
+.pedidoInfo p {
+    margin: var(--space-xs) 0;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.pedidoInfo strong {
+    color: var(--text-primary);
+}
+
+.rastreioBox {
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    margin-bottom: var(--space-md);
+}
+
+.rastreioExistente {
+    color: var(--neon-green);
+    margin: 0;
+}
+
+.rastreioInput {
+    display: flex;
+    gap: var(--space-sm);
+}
+
+.rastreioInput .input {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+.pedidoAcoes {
+    display: flex;
+    gap: var(--space-sm);
+}
+
+.pedidoAcoes .btnPrimary {
+    flex: 1;
+}
+
+.btnSuccess {
+    flex: 1;
+    padding: var(--space-md);
+    background: var(--neon-green);
+    color: var(--bg-primary);
+    border: none;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+}
+
+.btnSuccess:hover {
+    box-shadow: var(--glow-green);
+}
+
+.entregue {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: var(--space-md);
+    color: var(--neon-green);
+    font-weight: 600;
+    background: rgba(0, 255, 135, 0.1);
+    border-radius: var(--radius-md);
+}
+
+@media (max-width: 480px) {
+    .pedidosGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .pedidoAcoes {
+        flex-direction: column;
+    }
+
+    .filtroStatus {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

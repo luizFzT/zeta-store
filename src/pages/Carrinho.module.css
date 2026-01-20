@@ -384,3 +384,104 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Modal de Dados do Cliente */
+.modalOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: var(--space-lg);
+}
+
+.modal {
+    background: var(--bg-secondary);
+    border: var(--glass-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-xl);
+    max-width: 400px;
+    width: 100%;
+}
+
+.modalTitle {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    margin-bottom: var(--space-sm);
+    text-align: center;
+}
+
+.modalDesc {
+    color: var(--text-muted);
+    text-align: center;
+    margin-bottom: var(--space-lg);
+    font-size: 0.9rem;
+}
+
+.formGroup {
+    margin-bottom: var(--space-md);
+}
+
+.formGroup label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: var(--space-xs);
+}
+
+.modalInput {
+    width: 100%;
+    padding: var(--space-md);
+    background: var(--bg-glass);
+    border: var(--glass-border);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-size: 1rem;
+}
+
+.modalInput:focus {
+    outline: none;
+    border-color: var(--neon-green);
+}
+
+.modalBtn {
+    width: 100%;
+    padding: var(--space-lg);
+    background: linear-gradient(135deg, #25D366, #128C7E);
+    color: white;
+    font-weight: 700;
+    font-size: 1rem;
+    border-radius: var(--radius-md);
+    margin-top: var(--space-md);
+    cursor: pointer;
+    border: none;
+}
+
+.modalBtn:hover {
+    box-shadow: 0 0 20px rgba(37, 211, 102, 0.3);
+}
+
+.modalBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.modalCancelBtn {
+    width: 100%;
+    padding: var(--space-md);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    border: none;
+    margin-top: var(--space-sm);
+    cursor: pointer;
+}
+
+.modalCancelBtn:hover {
+    color: var(--text-primary);
+}

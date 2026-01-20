@@ -65,3 +65,63 @@ Aguardo retorno!`.trim();
 
     return `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensagem)}`;
 }
+
+/**
+ * Gera link para notificar cliente sobre confirmação de pedido
+ */
+export function gerarLinkNotificacaoConfirmado(telefone: string, pedidoId: string): string {
+    const mensagem = `Olá! Seu pedido *#${pedidoId.slice(0, 8)}* foi *CONFIRMADO*! 
+
+Estamos preparando seu pedido e em breve enviaremos.
+
+Obrigado por comprar na ZETA Store!`.trim();
+
+    const telefoneFormatado = telefone.replace(/\D/g, '');
+    return `https://wa.me/${telefoneFormatado}?text=${encodeURIComponent(mensagem)}`;
+}
+
+/**
+ * Gera link para notificar cliente sobre envio do pedido
+ */
+export function gerarLinkNotificacaoEnviado(telefone: string, codigoRastreio: string): string {
+    const mensagem = `Olá! Seu pedido foi *ENVIADO*! 
+
+📦 *Código de Rastreio:* ${codigoRastreio}
+
+Acompanhe pelo site dos Correios ou transportadora.
+
+ZETA Store - Obrigado pela preferência!`.trim();
+
+    const telefoneFormatado = telefone.replace(/\D/g, '');
+    return `https://wa.me/${telefoneFormatado}?text=${encodeURIComponent(mensagem)}`;
+}
+
+/**
+ * Gera link para notificar cliente que pedido saiu para entrega
+ */
+export function gerarLinkNotificacaoSaiuEntrega(telefone: string): string {
+    const mensagem = `Olá! Seu pedido *SAIU PARA ENTREGA*! 🚚
+
+Fique atento, a entrega será feita hoje!
+
+ZETA Store`.trim();
+
+    const telefoneFormatado = telefone.replace(/\D/g, '');
+    return `https://wa.me/${telefoneFormatado}?text=${encodeURIComponent(mensagem)}`;
+}
+
+/**
+ * Gera link para notificar cliente sobre entrega realizada
+ */
+export function gerarLinkNotificacaoEntregue(telefone: string): string {
+    const mensagem = `Olá! Seu pedido foi *ENTREGUE*! ✅
+
+Esperamos que aproveite seu produto!
+
+Qualquer dúvida, estamos à disposição.
+ZETA Store - Obrigado pela preferência!`.trim();
+
+    const telefoneFormatado = telefone.replace(/\D/g, '');
+    return `https://wa.me/${telefoneFormatado}?text=${encodeURIComponent(mensagem)}`;
+}
+

@@ -352,3 +352,14 @@
     font-size: 0.8rem;
     color: #f43f5e;
 }
+
+/* Inputs do cliente */
+.clienteInputs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.clienteInputs input {
+    text-transform: none;
+}
