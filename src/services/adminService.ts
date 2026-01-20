@@ -23,7 +23,7 @@ interface CategoriaParsed {
 }
 
 // Mapeamento de nomes de categoria do WhatsApp para IDs do banco
-const CATEGORIA_MAP: Record<string, string> = {
+export const CATEGORIA_MAP: Record<string, string> = {
     // iPhones
     'IPHONE SEMI NOVO': 'cat-iphone-semi',
     'IPHONE LACRADO': 'cat-iphone-lac',

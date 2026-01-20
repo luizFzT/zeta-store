@@ -6,6 +6,7 @@ import {
     uploadImagem,
     getMargens,
     atualizarMargem,
+    CATEGORIA_MAP,
     type ProdutoParsed
 } from '../services/adminService';
 import { getCategorias, getProdutosDia } from '../services/productsService';
@@ -32,6 +33,7 @@ function Admin() {
 
     const [categorias, setCategorias] = useState<Categoria[]>([]);
     const [margens, setMargens] = useState<Record<string, number>>({});
+    const [margensMudaram, setMargensMudaram] = useState(false);
     const [abaAtiva, setAbaAtiva] = useState<'lista' | 'margens' | 'cupons' | 'recibos'>('lista');
 
     // Estado dos recibos
@@ -98,7 +100,7 @@ function Admin() {
                 for (const prod of cat.produtos) {
                     todos.push({
                         ...prod,
-                        categoriaId: cat.nome,
+                        categoriaId: CATEGORIA_MAP[cat.nome] || 'cat-outros',
                     });
                 }
             }
@@ -198,9 +200,26 @@ function Admin() {
         }
     };
 
-    const handleAtualizarMargem = async (catId: string, valor: number) => {
+    const handleAtualizarMargem = (catId: string, valor: number) => {
         setMargens(prev => ({ ...prev, [catId]: valor }));
-        await atualizarMargem(catId, valor);
+        setMargensMudaram(true);
+    };
+
+    const handleSalvarMargens = async () => {
+        setLoading(true);
+        try {
+            for (const catId of Object.keys(margens)) {
+                await atualizarMargem(catId, margens[catId]);
+            }
+            setMargensMudaram(false);
+            setSucessoMsg('✅ Margens salvas com sucesso!');
+            setTimeout(() => setSucessoMsg(''), 3000);
+        } catch (error) {
+            setErro('Erro ao salvar margens');
+            console.error(error);
+        } finally {
+            setLoading(false);
+        }
     };
 
     // Funções de cupons
@@ -418,6 +437,15 @@ function Admin() {
                             </div>
                         ))}
                     </div>
+
+                    <button
+                        onClick={handleSalvarMargens}
+                        className={styles.btnPrimary}
+                        disabled={loading || !margensMudaram}
+                        style={{ marginTop: '20px' }}
+                    >
+                        {loading ? 'Salvando...' : margensMudaram ? '💾 Salvar Margens' : '✓ Margens Salvas'}
+                    </button>
                 </section>
             )}
 
