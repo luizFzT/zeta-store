@@ -62,18 +62,19 @@ function ProductCard({ produto }: ProductCardProps) {
 
                     <div className={styles.buttonsWrapper}>
                         <button
-                            className={`${styles.btnAdd} ${(added || noCarrinho) ? styles.btnAdded : ''}`}
-                            onClick={handleAdd}
-                            disabled={added}
-                        >
-                            {added ? '✓' : noCarrinho ? '+1' : 'Carrinho'}
-                        </button>
-                        <button
                             className={styles.btnWhatsApp}
                             onClick={() => setShowPaymentModal(true)}
                             title="Comprar via WhatsApp"
                         >
-                            📱
+                            Comprar
+                        </button>
+                        <button
+                            className={`${styles.btnAdd} ${(added || noCarrinho) ? styles.btnAdded : ''}`}
+                            onClick={handleAdd}
+                            disabled={added}
+                            title="Adicionar ao carrinho"
+                        >
+                            {added ? '✓' : noCarrinho ? '+1' : '🛒'}
                         </button>
                     </div>
                 </div>
