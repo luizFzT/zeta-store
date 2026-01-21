@@ -365,3 +365,12 @@
 .clienteInputs input {
     text-transform: none;
 }
+
+/* Aviso de envio discreto */
+.avisoEnvio {
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.45);
+    text-align: center;
+    margin: 0.5rem 0;
+    font-style: italic;
+}

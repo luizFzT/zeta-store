@@ -223,6 +223,8 @@ Aguardo retorno!`;
                     </div>
                 </div>
 
+                <p className={styles.avisoEnvio}>Envio realizado após confirmação do pagamento</p>
+
                 <button
                     className={styles.whatsappBtn}
                     onClick={handleEnviar}
