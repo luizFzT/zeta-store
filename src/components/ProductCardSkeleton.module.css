@@ -1,0 +1,105 @@
+.card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-glass);
+    backdrop-filter: var(--glass-blur);
+    border: var(--glass-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+.imageSkeleton {
+    aspect-ratio: 1;
+    background: linear-gradient(90deg,
+            var(--bg-tertiary) 25%,
+            var(--bg-glass-hover) 50%,
+            var(--bg-tertiary) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
+
+.content {
+    padding: var(--space-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.marcaSkeleton {
+    width: 50px;
+    height: 12px;
+    background: linear-gradient(90deg,
+            var(--bg-tertiary) 25%,
+            var(--bg-glass-hover) 50%,
+            var(--bg-tertiary) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 4px;
+}
+
+.nomeSkeleton {
+    width: 100%;
+    height: 18px;
+    background: linear-gradient(90deg,
+            var(--bg-tertiary) 25%,
+            var(--bg-glass-hover) 50%,
+            var(--bg-tertiary) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 4px;
+}
+
+.varianteSkeleton {
+    width: 70px;
+    height: 14px;
+    background: linear-gradient(90deg,
+            var(--bg-tertiary) 25%,
+            var(--bg-glass-hover) 50%,
+            var(--bg-tertiary) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 4px;
+}
+
+.precoSkeleton {
+    width: 90px;
+    height: 24px;
+    margin-top: var(--space-sm);
+    background: linear-gradient(90deg,
+            var(--bg-tertiary) 25%,
+            var(--bg-glass-hover) 50%,
+            var(--bg-tertiary) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 4px;
+}
+
+.buttonSkeleton {
+    width: 100%;
+    height: 40px;
+    margin-top: var(--space-md);
+    background: linear-gradient(90deg,
+            var(--bg-tertiary) 25%,
+            var(--bg-glass-hover) 50%,
+            var(--bg-tertiary) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: var(--radius-md);
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+@media (max-width: 640px) {
+    .content {
+        padding: var(--space-sm);
+    }
+}

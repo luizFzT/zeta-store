@@ -3,6 +3,7 @@ import type { Categoria, ProdutoDiario } from '../types';
 import { getCategorias, getProdutos } from '../services/productsService';
 import CategoryFilter from '../components/CategoryFilter';
 import ProductCard from '../components/ProductCard';
+import { ProductCardSkeleton } from '../components/ProductCardSkeleton';
 import styles from './Home.module.css';
 
 // Dados locais de fallback caso o Supabase falhe
@@ -116,9 +117,10 @@ function Home() {
                 </h2>
 
                 {loading ? (
-                    <div className={styles.loadingState}>
-                        <div className={styles.spinner}></div>
-                        <p>Carregando produtos...</p>
+                    <div className={styles.productsGrid}>
+                        {[...Array(8)].map((_, i) => (
+                            <ProductCardSkeleton key={i} />
+                        ))}
                     </div>
                 ) : (
                     <div className={styles.productsGrid}>
