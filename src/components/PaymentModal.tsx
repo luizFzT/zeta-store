@@ -95,6 +95,8 @@ Valor: R$ ${formatarPreco(precoOriginal)}`;
 
 *Forma de Pagamento:* ${formaPagamento?.label}${formaSelecionada === 'credito' ? ' (até 12x)' : ' (à vista)'}
 
+_Obs: O envio é realizado após a confirmação do pagamento._
+
 Aguardo retorno!`;
 
         return mensagem.trim();

@@ -55,6 +55,7 @@ function Carrinho() {
         if (formaSelecionada === 'credito') {
             msg += `\n_*Parcelamento sujeito a juros_`;
         }
+        msg += `\n\n_Obs: O envio é realizado após a confirmação do pagamento._`;
         msg += `\n\nAguardo retorno!`;
         return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
     };
