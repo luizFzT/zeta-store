@@ -211,6 +211,9 @@
     }
 
     .descricao {
-        display: none;
+        display: block;
+        -webkit-line-clamp: 1;
+        line-clamp: 1;
+        font-size: 0.7rem;
     }
 }
