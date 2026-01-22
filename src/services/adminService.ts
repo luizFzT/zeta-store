@@ -374,9 +374,14 @@ export async function publicarListaDia(categorias: CategoriaParsed[], margens: R
         // Para cada produto na lista
         for (const cat of categorias) {
             const categoriaId = CATEGORIA_MAP[cat.nome] || 'cat-outros';
-            const margem = margens[categoriaId] || 0.30;
+            const margem = margens[categoriaId] || 0.25; // Fallback 25% (seguro)
 
-            console.log(`📁 Categoria: ${cat.nome} -> ${categoriaId}, Produtos: ${cat.produtos.length}`);
+            // Aviso se categoria não foi reconhecida
+            if (!CATEGORIA_MAP[cat.nome]) {
+                console.warn(`⚠️ CATEGORIA NÃO RECONHECIDA: "${cat.nome}" - usando 'cat-outros' com margem ${(margem * 100).toFixed(0)}%`);
+            }
+
+            console.log(`📁 Categoria: ${cat.nome} -> ${categoriaId}, Margem: ${(margem * 100).toFixed(0)}%, Produtos: ${cat.produtos.length}`);
 
             for (const prod of cat.produtos) {
                 const precoVenda = prod.precoAtacado * (1 + margem);
