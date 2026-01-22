@@ -265,10 +265,7 @@ export const WHATSAPP_NUMERO = '5567999999999';
 ```
 
 ### Senha do Admin
-Definida em `Admin.tsx`:
-```typescript
-const ADMIN_PASSWORD = 'zeta2024';
-```
+Definida em `Admin.tsx` como variável local (não expor publicamente).
 
 ### Margens Padrão por Categoria
 Configuráveis na aba "Margens" do Admin.
