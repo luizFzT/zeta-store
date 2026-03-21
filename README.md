@@ -4,6 +4,8 @@ ZETA Store é um catálogo online de eletrônicos B2B/B2C otimizado para mobile,
 
 ## 💻 A Interface do Usuário
 
+![Print da Interface do Catálogo de Fones - ZETA Store](./docs/screenshot.png)
+
 A interface foi projetada com foco na experiência do usuário final, especialmente em dispositivos móveis (Mobile-First):
 - **Catálogo Principal:** Exibição elegante em grid, utilizando "glassmorphism" e fundo escuro que transmite o tom de produtos "Premium".
 - **Modal de Compra Rápida:** O cliente visualiza o produto e finaliza a compra preenchendo apenas as opções de pagamento (PIX, Crédito, Débito), inserindo cupons de desconto e informando seu nome e WhatsApp.
